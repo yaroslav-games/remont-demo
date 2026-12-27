@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffcb2e">
+<title>Помощник для ремонта</title>
+<meta name="description" content="Пробный помощник для ремонтной компании: отвечает клиенту, считает ориентир по вашему прайсу и собирает заявку на замер.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light;--sun:#ffcb2e;--ink:#1d1d1a;--blue:#1c46c9;--white:#fff;--soft:#5a5a52;--line:#dcdcd6;--mist:#f1f1ee}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--white);color:var(--ink);font:16px/1.5 Onest,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(36px,5vw,76px);padding-inline:max(5vw,16px)}
+.in{max-width:1200px;margin:0 auto}
+h1,h2{line-height:1.08;margin:0;text-wrap:balance;font-weight:800;letter-spacing:-.02em}
+h1{font-size:clamp(30px,4.2vw,50px)}h2{font-size:clamp(26px,3.2vw,38px)}h3{font-size:18px;line-height:1.3;margin:0 0 6px}
+p{margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hero{background:var(--sun);padding-block:clamp(20px,2.6vw,36px) clamp(32px,4vw,56px)}
+.head{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px 40px;align-items:end;margin-bottom:22px}
+.head p{font-size:17px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:20px;align-items:stretch}
+.chat{background:var(--white);border-radius:16px;display:flex;flex-direction:column;height:600px;overflow:hidden}
+.top{background:var(--ink);color:var(--white);padding:14px 16px 0}
+.top>div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top b{display:block;font-size:17px;overflow-wrap:anywhere}.top small{font-size:14px;color:#cfcfc8}
+.top button{background:var(--white);color:var(--ink);border:0;border-radius:10px;min-height:44px;padding:0 14px;font-size:15px;font-weight:600;flex:none}
+.bar{height:5px;background:#4a4a45;margin:12px -16px 0}.bar i{display:block;height:100%;width:0;background:var(--sun);transition:width .4s}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.m{max-width:86%;padding:10px 14px;border-radius:14px;white-space:pre-line;overflow-wrap:anywhere}
+.bot{background:var(--mist);align-self:flex-start;border-bottom-left-radius:4px}.me{background:var(--blue);color:var(--white);align-self:flex-end;border-bottom-right-radius:4px}
+.me img{display:block;max-width:200px;max-height:160px;border-radius:8px}
+.wait{display:flex;gap:5px;padding:16px 14px}.wait i{width:7px;height:7px;border-radius:50%;background:var(--soft);animation:b 1s infinite}.wait i:nth-child(2){animation-delay:.15s}.wait i:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{opacity:.25}}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns button{background:var(--white);color:var(--blue);border:1.5px solid var(--blue);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600;font-size:15px}
+.btns button:hover{background:var(--blue);color:var(--white)}
+#f{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#t{flex:1;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;min-height:46px}
+#f button{background:var(--blue);color:var(--white);border:0;border-radius:10px;padding:0 18px;font-weight:600}
+#f label{display:grid;place-items:center;width:46px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;position:relative}
+#f label:focus-within{outline:3px solid var(--blue)}#ph{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.side{display:flex;flex-direction:column;gap:0;border-radius:16px;overflow:hidden;background:var(--white)}
+#room{display:block;width:100%;height:auto;background:#9b9a94}
+#room .s{opacity:0;transition:opacity .7s}#room .s.on{opacity:1}#room .old{transition:opacity .7s}#room .old.off{opacity:0}
+.lead{padding:16px 20px 18px;flex:1;display:flex;flex-direction:column}
+.lead header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.lead h2{font-size:21px}
+#st{font-weight:600;font-size:15px;color:var(--soft)}#st.ok{background:var(--sun);color:var(--ink);padding:3px 10px;border-radius:8px}
+dl{margin:8px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+dl div{border-top:1px solid var(--line);padding:6px 0;display:flex;justify-content:space-between;gap:10px;font-size:15px}
+dt{color:var(--soft)}dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}dd.no{color:#76766d;font-weight:400}
+#ex{font-size:15px;margin-top:8px;overflow-wrap:anywhere}
+.try{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.try span{font-weight:600;margin-right:4px}
+.try button,.plain{background:transparent;border:1.5px solid var(--ink);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600;font-size:15px}
+.try button:hover,.plain:hover{background:var(--ink);color:var(--white)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px}
+.mock{font-size:14px;margin-top:14px}
+.own{background:var(--blue);color:var(--white)}
+.own .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px 56px;align-items:center}
+.own p{margin-top:14px;font-size:17px;max-width:46ch}
+#own{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;background:var(--white);color:var(--ink);padding:22px;border-radius:16px;align-items:end}
+#own label{font-size:15px;font-weight:600;display:grid;gap:6px}#own .w{grid-column:1/-1}
+#own input{border:1.5px solid var(--line);border-radius:10px;min-height:46px;padding:8px 12px;width:100%;font-weight:400}
+#own button{grid-column:1/-1;background:var(--sun);border:0;border-radius:10px;min-height:50px;font-weight:800}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:30px;border-radius:16px;overflow:hidden}
+.split>div{padding:clamp(20px,3vw,36px)}.split>div:first-child{background:var(--mist)}.split>div:last-child{background:var(--ink);color:var(--white)}
+.split h3{font-size:24px;font-weight:800;margin-bottom:12px}
+ul{margin:0;padding:0;list-style:none}li{padding:10px 0;border-top:1px solid #0002}.split>div:last-child li{border-color:#fff3}
+.cost{background:var(--sun)}
+.cost .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 56px}
+.cost h2{grid-column:1/-1}
+.sum b{display:block;font-size:clamp(40px,6vw,72px);line-height:1;font-weight:800;letter-spacing:-.03em;margin-bottom:12px}
+.sum span{font-weight:600;font-size:18px}.sum p{margin-top:8px;max-width:46ch}
+.cost .no{grid-column:1/-1;border-top:2px solid var(--ink);padding-top:18px;max-width:none}
+.qa{margin-top:22px}details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}
+summary{padding:18px 0;font-weight:600;font-size:18px;cursor:pointer}details p{padding:0 0 20px;max-width:70ch}
+footer{background:var(--ink);color:var(--white)}footer p{margin-top:14px;max-width:62ch;font-size:17px}footer small{display:block;margin-top:26px;color:#cfcfc8;font-size:14px}
+@media(max-width:860px){.head,.stage,.own .in,.split,.cost .in{grid-template-columns:minmax(0,1fr)}.chat{height:min(620px,calc(100dvh - 24px));min-height:440px}}
+@media(max-width:560px){.head p{font-size:16px}dl{grid-template-columns:minmax(0,1fr)}#own{grid-template-columns:minmax(0,1fr);padding:18px}.try span{width:100%}#f button{padding:0 14px}.lead{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="band hero" id="demo"><div class="in">
+  <div class="head">
+    <h1>Клиент пишет вечером, утром у&nbsp;вас готовая заявка</h1>
+    <p>Это помощник для ремонтной компании. Напишите ему как клиент: заявка соберётся сама, а комната отремонтируется.</p>
+  </div>
+  <div class="try" id="try"><span>Или посмотрите пример:</span></div>
+  <div class="stage">
+    <section class="chat" aria-label="Переписка с помощником">
+      <div class="top"><div><div><b id="co"></b><small id="cnt"></small></div><button type="button" id="man">Позвать человека</button></div><div class="bar"><i id="bar"></i></div></div>
+      <div id="log" role="log" aria-live="polite" tabindex="0"></div>
+      <form id="f">
+        <label title="Приложить фото"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.5-2.5h5L16 6"/><circle cx="12" cy="13" r="3.6"/></svg><input type="file" id="ph" accept="image/*" aria-label="Приложить фото"></label>
+        <input id="t" autocomplete="off" maxlength="1000" aria-label="Сообщение" placeholder="Сколько стоит ремонт?"><button>Отправить</button>
+      </form>
+    </section>
+    <aside class="side" aria-label="Что получит менеджер">
+      <svg id="room" viewBox="0 0 640 300" role="img" aria-label="Комната, которая ремонтируется по мере заполнения заявки">
+        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14205a"/><stop offset="1" stop-color="#4657a8"/></linearGradient><linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0" stop-opacity=".75"/><stop offset="1" stop-color="#fff0b0" stop-opacity="0"/></linearGradient><clipPath id="win"><rect x="352" y="52" width="136" height="112"/></clipPath></defs>
+        <path d="M0 0H640L560 26H80Z" fill="#bab9b3"/><path d="M0 0L80 26V214L0 300Z" fill="#8b8a84"/><path d="M640 0L560 26V214L640 300Z" fill="#a5a49d"/><rect x="80" y="26" width="480" height="188" fill="#989790"/><path d="M80 214H560L640 300H0Z" fill="#77766f"/>
+        <g fill="#a8573c"><path d="M112 58h34v12h-34zM150 58h34v12h-34zM130 74h34v12h-34zM168 74h22v12h-22zM112 90h34v12h-34zM150 90h26v12h-26z"/></g>
+        <path d="M236 40l14 30-9 22 16 34M520 120l-12 26 8 20" fill="none" stroke="#6d6c66" stroke-width="2"/>
+        <rect x="346" y="46" width="148" height="124" fill="#5d5c57"/><path d="M352 52h136v112H352z" fill="#c9d3d6"/><path d="M352 52l136 112M400 52l-30 112M470 52l-50 112" stroke="#aebbbf" stroke-width="3"/>
+        <g class="s" data-k="kind"><path d="M0 0L80 26V214L0 300Z" fill="#2d8a80"/><path d="M640 0L560 26V214L640 300Z" fill="#46a99d"/><path d="M80 26H560V214H80Z M346 46V170H494V46Z" fill="#389a8f" fill-rule="evenodd"/><path d="M80 206H560V214H80zM0 288L80 206v8L0 300zM640 288L560 206v8l80 86z" fill="#fff"/><path d="M0 0H640L560 26H80Z" fill="#f3f3ee"/></g>
+        <g class="s" data-k="area"><path d="M80 214H560L640 300H0Z" fill="#c98a4b"/><path d="M140 214L76 300M200 214L158 300M260 214L238 300M320 214V300M380 214L402 300M440 214L482 300M500 214L564 300" stroke="#a66c34" stroke-width="2"/><path d="M62 233H578M36 262H604" stroke="#a66c34" stroke-width="1.5" stroke-dasharray="58 34"/></g>
+        <g class="s" data-k="type"><rect x="346" y="46" width="148" height="124" fill="#fff"/><rect x="352" y="52" width="136" height="112" fill="url(#sky)"/><path d="M420 52v112M352 88h136" stroke="#fff" stroke-width="6"/><rect x="338" y="168" width="164" height="9" fill="#fff"/><path d="M338 177h164v4H338z" fill="#0003"/></g>
+        <g class="s" data-k="city" clip-path="url(#win)"><circle cx="462" cy="70" r="9" fill="#fff3c4"/><path d="M352 164v-34h20v-14h16v20h18v-32h8v-16l3-10 3 10v16h8v24h14v-12h20v18h26v30z" fill="#0c1440"/><path d="M358 138h5v5h-5zM376 124h5v5h-5zM392 146h5v5h-5zM430 140h5v5h-5zM446 132h5v5h-5zM470 146h5v5h-5z" fill="#ffcb2e"/><path d="M420 52v112M352 88h136" stroke="#fff" stroke-width="6"/></g>
+        <g class="old"><path d="M252 10v34" stroke="#333" stroke-width="2"/><circle cx="252" cy="51" r="7" fill="#e9e3c8"/><path d="M512 284L534 120h8l22 164h-8l-6-46h-24l-6 46zM528 226h20l-3-22h-14zM533 192h10l-2-22h-6z" fill="#d9a441" fill-rule="evenodd"/><path d="M96 262h44l-5 32h-34z" fill="#dfe3e4"/><path d="M96 262h44v7H96z" fill="#1c46c9"/><path d="M96 262q22-26 44 0" fill="none" stroke="#555" stroke-width="2"/></g>
+        <g class="s" data-k="day"><path d="M206 248H470L506 284H170Z" fill="#ffcb2e"/><path d="M216 253H460L486 279H190Z" fill="none" stroke="#fff" stroke-width="3"/></g>
+        <g class="s" data-k="budget"><path d="M126 262h204v8H126z" fill="#0003"/><path d="M132 168q0-14 14-14h164q14 0 14 14v52H132z" fill="#1c46c9"/><path d="M228 158v50" stroke="#1537a3" stroke-width="3"/><path d="M118 194q0-12 13-12t13 12v24h168v-24q0-12 13-12t13 12v62H118z" fill="#2a58e0"/><path d="M144 218h168v14H144z" fill="#1537a3"/><path d="M128 256h10v10h-10zM318 256h10v10h-10z" fill="#5b3a1d"/><path d="M156 184l30-6 6 32-30 5z" fill="#ff8a5c"/></g>
+        <g class="s" data-k="start"><path d="M232 14v36" stroke="#1d1d1a" stroke-width="3"/><path d="M204 76q0-28 28-28t28 28z" fill="#1d1d1a"/><path d="M212 76h40l-6 5h-28z" fill="#fff3c4"/></g>
+        <g class="s" data-k="name"><path d="M514 228h44l-6 44h-32z" fill="#e4683c"/><path d="M514 228h44v8h-44z" fill="#c4512a"/><path d="M536 228Q530 176 494 164Q500 206 536 228ZM536 228Q540 166 578 150Q580 204 536 228ZM536 228Q520 160 540 124Q556 166 536 228Z" fill="#2f7d3b"/><path d="M536 228Q540 166 578 150Q562 192 536 228Z" fill="#48a154"/></g>
+        <g class="s" data-k="phone"><path d="M212 78h40l74 176H138z" fill="url(#lit)"/></g>
+      </svg>
+      <div class="lead">
+        <header><h2>Заявка для менеджера</h2><p id="st" aria-live="polite"></p></header>
+        <dl id="rows"></dl><p id="ex"></p>
+        <div class="acts"><button type="button" class="plain" id="copy">Скопировать заявку</button><button type="button" class="plain" id="again">Начать заново</button></div>
+      </div>
+    </aside>
+  </div>
+  <p class="mock">Пробная версия. Компания и цены выдуманы, номер можно написать любой. Всё остаётся на этой странице и пропадёт, когда вы её закроете.</p>
+</div></section>
+
+<section class="band own"><div class="in">
+  <div><h2>Подставьте свою компанию</h2><p>Помощник сразу начнёт отвечать от вашего имени и считать по вашим ценам. Никуда ничего не отправится.</p></div>
+  <form id="own"><label class="w">Название<input id="o0" maxlength="40" autocomplete="off" placeholder="Например: Ремонт у Невы"></label>
+    <label>Косметический, ₽ за м²<input id="o1" inputmode="numeric" maxlength="7" autocomplete="off"></label><label>Капитальный, ₽ за м²<input id="o2" inputmode="numeric" maxlength="7" autocomplete="off"></label><label>Дизайнерский, ₽ за м²<input id="o3" inputmode="numeric" maxlength="7" autocomplete="off"></label>
+    <button>Попробовать со своими ценами</button></form>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Помощник не заменяет человека, он подменяет его</h2>
+  <div class="split">
+    <div><h3>Берёт на себя</h3><ul><li>Отвечает сразу, даже ночью и в праздники</li><li>Рассказывает про цены, сроки, гарантию и договор вашими словами</li><li>Узнаёт площадь, вид ремонта, город, срок и бюджет</li><li>Предлагает свободное время для замера</li></ul></div>
+    <div><h3>Оставляет вам</h3><ul><li>Точную цену и смету</li><li>Подтверждение замера и живой разговор</li><li>Вопросы, на которые у него нет ответа: он их не выдумывает, а записывает</li><li>Клиента, который сразу попросил человека</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band cost"><div class="in">
+  <h2>Сколько стоит</h2>
+  <div class="sum"><b>10 000 ₽</b><span>один раз за запуск</span><p>За 7 дней настраиваю помощника под ваши цены, города, график замеров и частые вопросы. Он работает в Telegram или на вашем сайте.</p></div>
+  <div class="sum"><b>2 500 ₽</b><span>в месяц за поддержку</span><p>Слежу, чтобы всё работало, меняю цены и ответы по вашей просьбе.</p></div>
+  <p class="no"><b>Когда он вам не нужен:</b> если вы и так отвечаете каждому за пару минут, в том числе вечером и в выходные. Тогда помощник почти ничего не добавит.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Что обычно спрашивают</h2>
+  <div class="qa">
+    <details open><summary>Люди устали от чат-ботов. Это не отпугнёт клиентов?</summary><p>Раздражает бот, который ходит по кругу и не пускает к человеку. Здесь кнопка «Позвать человека» видна всегда, один и тот же вопрос помощник не повторяет без конца и сразу говорит, что он программа. Можно включать его только в нерабочее время.</p></details>
+    <details><summary>Он может пообещать клиенту неправильную цену?</summary><p>Цену считает простая формула: площадь, умноженная на вашу цену «от». Помощник всегда добавляет, что точную сумму назовут после замера. Расчёт можно выключить совсем.</p></details>
+    <details><summary>Это нейросеть?</summary><p>Пробная версия работает по заданным правилам, без нейросети. Поэтому она не придумывает ответов, но необычную фразу может не понять. Тогда записывает её словами клиента и передаёт вам. Нейросеть можно подключить отдельно, чтобы помощник лучше понимал свободную речь.</p></details>
+    <details><summary>Куда попадают имена и телефоны?</summary><p>На этой странице никуда. В рабочей версии заявки хранятся на сервере в России, а телефон помощник просит только после согласия клиента.</p></details>
+    <details><summary>Что нужно от меня для запуска?</summary><p>Цены «от», города, где вы работаете, график замеров и ответы на 10 вопросов, которые вам задают чаще всего. Обычно хватает одного разговора.</p></details>
+  </div>
+</div></section>
+</main>
+<footer class="band"><div class="in"><h2>Понравилось или что-то не так?</h2><p>Ответьте на сообщение, в котором пришла эта ссылка. Расскажите, что поправить, и я покажу версию под вашу компанию.</p><small>Ярослав, делаю помощников и сайты для небольших компаний</small></div></footer>
+<script>
+/* Всё, что помощник знает о компании. Для нового клиента меняется только этот файл.
+   Сейчас здесь выдуманная компания для показа. */
+(function (root, cfg) { if (typeof module === 'object' && module.exports) module.exports = cfg; else root.CONFIG = cfg })(typeof self !== 'undefined' ? self : this, {
+  company: 'Ровные стены',
+  demo: true,
+  assistant: 'Помощник',
+  cities: [
+    { name: 'Санкт-Петербург', match: 'петербург|питер|спб' },
+    { name: 'Ленинградская область', match: 'ленобласт|ленинградск|мурино|кудрово|всеволожск|гатчин' },
+  ],
+  days: 16,                      // на сколько дней вперёд можно записаться
+  slots: [10, 12, 14, 16, 18],   // часы, когда замерщик может приехать
+  offDays: [0],                  // воскресенье без замеров
+  offDates: ['31.12', '01.01', '02.01', '03.01', '04.01', '05.01', '06.01', '07.01', '08.01'], // праздники
+  leadHours: 3,                  // не раньше чем через столько часов
+  utc: 180,                      // Москва и Петербург, в минутах
+  busy: ['1:12', '1:14', '2:10'],// для показа: через 1 день в 12 и 14 занято и так далее
+  rates: { 'Косметический': 9000, 'Капитальный': 16000, 'Дизайнерский': 22000 }, // работы за м², «от». Уберите строку, и помощник не будет считать
+  faq: {
+    portfolio: 'Примеры работ покажет менеджер. Можно и приехать на объект, где сейчас идёт ремонт.',
+    team: 'Работают наши мастера, за объектом следит один прораб. Он на связи с вами весь ремонт.',
+    live: 'При косметическом ремонте обычно можно жить дома и освобождать комнаты по очереди. На время капитального лучше съехать.',
+    begin: 'Сначала бесплатный замер, потом смета и договор, после этого начинаем работы.',
+    time: 'Косметический ремонт однокомнатной квартиры обычно занимает от 4 недель, капитальный от 2,5 месяцев. Точный срок записываем в договор.',
+    guarantee: 'Гарантия на работы 2 года, она прописана в договоре.',
+    payment: 'Платите по этапам: приняли часть работ, потом оплатили.',
+    measure: 'Замер бесплатный и ни к чему не обязывает. Мастер приезжает примерно на час.',
+    materials: 'Материалы можно купить самим или поручить нам. Чеки отдаём.',
+    design: 'Можно с дизайн-проектом или без него. Если проект уже есть, работаем по нему.',
+    contract: 'Да, работаем по договору. В нём есть смета, сроки и гарантия.',
+    clean: 'Мусор вывозим сами, после ремонта убираем.',
+  },
+});
+</script>
+<script>
+/* Разговор с клиентом ремонтной компании: понять сообщение, ответить фактами из config.js, собрать заявку.
+   Ответы и цены берутся только из настроек. Модель (если подключена) лишь помогает понять сообщение. */
+(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.createAssistant = make() })(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const HOUR = 36e5, DAY = 864e5;
+  const WD = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+  const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  const TYPES = [['Новостройка', /новостро|от застройщика|вайт ?бокс|white ?box|голые стены|бетон/], ['Частный дом', /частн\S* дом|коттедж|таунхаус|загородн/], ['Вторичка', /вторич|хрущ|сталинк|брежневк|старый фонд|старом фонде/]];
+  const KINDS = [['Капитальный', /капитал|под ключ|с нуля|полностью|полный ремонт/], ['Дизайнерский', /дизайнерск/], ['Косметический', /космет|освежить|обои|покрасить/], ['Санузел', /санузел|санузл|ванн|туалет/], ['Черновой', /чернов/]];
+  const FAQ = [ // порядок важен: сначала узкие темы
+    ['guarantee', /гаранти/], ['payment', /предоплат|рассрочк|как плат|оплат|аванс/], ['contract', /договор/], ['clean', /мусор|уборк|убирает/],
+    ['portfolio', /пример\S* работ|портфолио|ваши работы|посмотреть (?:работы|объект)/], ['live', /жить (?:в квартире|во время|дома|там)|съезжать|съехать/], ['begin', /с чего (?:начать|начина)|как (?:все )?(?:проходит|происходит)/],
+    ['team', /кто (?:будет )?(?:дела|работа)|бригад|свои мастера|прораб/], ['materials', /материал/], ['design', /дизайн.?проект|нужен ли дизайн|дизайнер есть/],
+    ['measure', /замер\S* (?:платн|бесплатн|сколько|стоит)|(?:платн|бесплатн|сколько стоит)\S*(?: ли)? (?:выезд|замер)|что (?:такое|на) замер/],
+    ['price', /сколько (?:\S+ ){0,3}(?:стоит|будет|выйдет|возьм)|цен[аыеу]|стоимост|расценк|почём|почем|прайс|за метр|за квадрат|дорого/],
+    ['time', /сколько (?:по )?(?:времени|длит|займ)|как долго|за сколько|какие сроки|срок(?:и)? ремонта/],
+  ];
+  const ROBOT = /ты (?:робот|бот|человек)|вы (?:робот|бот|человек|живой)|это (?:робот|бот)|живой человек/;
+  const HUMAN = /(?:позов|позват)\S*[ ,].{0,30}(?:человек|менеджер|оператор)|(?:свяж|соедин|переключ)\S* .*(?:менеджер|оператор|человек)|нужен (?:менеджер|оператор|человек)|хочу поговорить с/;
+  const STOP = /^(?:стоп|не пишите|отстань\S*|ничего не нужно|не надо|передумал\S*|до свидания)[.! ]*$/;
+  const YES = /^(?:да|ага|угу|конечно|согласен|согласна|хорошо|ок|давайте|верно|вс[её] верно)[.! )]*$/, NO = /^(?:нет|не хочу|не согласен|не согласна|не надо)[.! ]*$/;
+  const low = s => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[«»"]/g, '').replace(/\s+/g, ' ').trim();
+  const num = s => parseFloat(String(s).replace(',', '.'));
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+  function findPhone(t) {
+    const m = String(t).match(/(?<!\d)(?:\+?7|8)?[\s\-(]*\d{3}[\s\-)]*\d{3}[\s-]*\d{2}[\s-]*\d{2}(?!\d)/); if (!m) return null;
+    const d = m[0].replace(/\D/g, ''); const x = d.length === 11 && /^[78]/.test(d) ? d.slice(1) : d.length === 10 ? d : null;
+    return x && /^[3-9]/.test(x) ? `+7 ${x.slice(0, 3)} ${x.slice(3, 6)}-${x.slice(6, 8)}-${x.slice(8)}` : null;
+  }
+  const mask = t => String(t).replace(/(?:\+?\d[\s\-()]*){7,}/g, '[телефон]').replace(/((?:меня зовут|мо[её] имя|зовите меня|это)\s+)[А-ЯЁ][а-яё]+(?:\s+[А-ЯЁ][а-яё]+)?/gi, '$1[имя]').replace(/\S+@\S+\.\S+/g, '[почта]');
+
+  /* Понимание без нейросети: ищем в сообщении всё полезное сразу, а не только ответ на последний вопрос. */
+  function parse(raw, ask, cfg) {
+    const t = low(raw), f = {}, phone = findPhone(raw), noPhone = phone ? t.replace(/(?:\+?\d[\s\-()]*){10,11}/, ' ') : t;
+    let m, all;
+    if (phone) f.phone = phone;
+    all = [...noPhone.matchAll(/(\d{1,4}(?:[.,]\d+)?)\s*(?:м2|м²|м\.? ?кв|кв\.? ?м|кв(?![а-я]р)|квадрат|метр|м(?![а-яa-z]))/g)];
+    if (all.length) { const v = num(all[all.length - 1][1]); if (v >= 2 && v <= 2000) f.area = v }
+    else if (ask === 'area' && (m = noPhone.match(/(?:^|\D)(\d{1,4}(?:[.,]\d+)?)(?!\d)(?!\s*(?:комн|тыс|млн))/)) && num(m[1]) >= 2 && num(m[1]) <= 2000) f.area = num(m[1]);
+    const type = TYPES.find(x => x[1].test(t)); if (type) f.type = type[0];
+    const kind = KINDS.find(x => x[1].test(t)); if (kind) f.kind = kind[0];
+    const city = cfg.cities.find(c => new RegExp(c.match).test(t)); if (city) f.city = city.name;
+    if ((m = noPhone.match(/(\d+(?:[.,]\d+)?)\s*(млн|миллион\S*|тыс\S*|т\.? ?р)/))) f.budget = `${m[1].replace('.', ',')} ${/^м/.test(m[2]) ? 'млн' : 'тыс.'} ₽`;
+    else if (/(?:^|\s)(?:полтора|полторы) миллион/.test(t)) f.budget = '1,5 млн ₽';
+    if ((m = t.match(/(как можно скорее|как можно быстрее|срочно|прямо сейчас|хоть завтра|после (?:нового года|праздников)|через (?:\S+ )?(?:недел|месяц|год)\S*|(?:в|с|к) (?:январ|феврал|март|апрел|ма[ейю]|июн|июл|август|сентябр|октябр|ноябр|декабр)\S*|весной|летом|осенью|зимой|(?:пока|просто) (?:думаю|присматриваюсь|узнать))/))) f.start = cap(m[1]);
+    if ((m = String(raw).match(/(?:меня зовут|мо[её] имя|зовите меня)\s+([А-ЯЁа-яё]{2,20})/i))) f.name = cap(m[1].toLowerCase());
+    if (!/^\d/.test(t) && (m = t.match(/(?:^|\s)(?:в|на|к)\s?(\d{1,2})(?:[:.]00| час\S*)?(?=$|[\s,.!?])/)) && ['day', 'time'].includes(ask)) f.hour = +m[1];
+    else if (ask === 'time' && (m = t.match(/^(\d{1,2})(?:[:.]00)?$/))) f.hour = +m[1];
+    if (/послезавтра/.test(t)) f.dayWord = 2; else if (/завтра/.test(t) && !/хоть завтра/.test(t)) f.dayWord = 1; else if (/сегодня/.test(t)) f.dayWord = 0;
+    else { const i = ['воскресен', 'понедельн', 'вторник', 'сред[уаы]', 'четверг', 'пятниц', 'суббот'].findIndex(x => new RegExp('(?:^|\\s)' + x).test(t)); if (i >= 0) f.weekday = i }
+    const faq = FAQ.filter(x => x[1].test(t)).map(x => x[0]);
+    return { fields: f, faq, robot: ROBOT.test(t), human: HUMAN.test(t), stop: STOP.test(t), yes: YES.test(t), no: NO.test(t),
+      unsure: /не знаю|не уверен|затрудн|пока не|без разниц|все равно|не решил|пропуст/.test(t), question: /\?/.test(raw) || /^(?:а |и )?(?:как|что|где|когда|почему|зачем|можно ли|кто|какие|какой|делаете|есть ли|вы )/.test(t) };
+  }
+
+  /* Ответ модели принимаем только в известных полях и значениях: придумать лишнее она не может. */
+  function merge(base, ai) {
+    if (!ai || typeof ai !== 'object') return base;
+    const f = base.fields, pick = (v, l) => l.some(x => x[0] === v) ? v : undefined;
+    const a = Number(ai.area);
+    if (f.area === undefined && a >= 2 && a <= 2000) f.area = a;
+    if (!f.type && pick(ai.type, TYPES)) f.type = ai.type;
+    if (!f.kind && pick(ai.kind, KINDS)) f.kind = ai.kind;
+    for (const k of ['start', 'budget']) if (!f[k] && typeof ai[k] === 'string' && ai[k].trim()) f[k] = cap(ai[k].trim().slice(0, 60));
+    if (!base.faq.length && Array.isArray(ai.topics)) base.faq = ai.topics.filter(x => FAQ.some(y => y[0] === x)).slice(0, 2);
+    if (ai.human === true) base.human = true;
+    if (ai.question === true) base.question = true;
+    return base;
+  }
+
+  function create(cfg, clock) {
+    clock = clock || Date.now;
+    const local = () => clock() + cfg.utc * 6e4, today = () => Math.floor(local() / DAY);
+    const dayName = d => { const x = new Date(d * DAY), n = d - today(); return `${n === 0 ? 'сегодня' : n === 1 ? 'завтра' : WD[x.getUTCDay()]}, ${x.getUTCDate()} ${MON[x.getUTCMonth()]}` };
+    const free = d => cfg.offDays.includes(new Date(d * DAY).getUTCDay()) || (cfg.offDates || []).includes(new Date(d * DAY).toISOString().slice(5, 10).split('-').reverse().join('.')) || d < today() || d > today() + cfg.days ? [] :
+      cfg.slots.filter(h => d * DAY + h * HOUR - local() >= cfg.leadHours * HOUR && !cfg.busy.includes(`${d - today()}:${h}`));
+    const days = () => Array.from({ length: cfg.days + 1 }, (_, i) => today() + i).filter(d => free(d).length);
+    const money = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0₽';
+    const est = l => cfg.rates && cfg.rates[l.kind] && l.area ? cfg.rates[l.kind] * l.area : null; // считает код по прайсу, не модель
+    const estText = l => `Ориентир по работам: от ${money(est(l))} (${String(l.area).replace('.', ',')} м² по ${money(cfg.rates[l.kind])}). Материалы отдельно. Точную сумму назовут после замера.`;
+    const faq = (k, s) => { if (k !== 'price' || !cfg.rates) return cfg.faq[k] || 'На это лучше ответит менеджер.'; if (est(s.lead)) { s.told = est(s.lead); return estText(s.lead) }
+      return `Работы стоят от ${money(cfg.rates['Косметический'])} за м², если ремонт косметический, и от ${money(cfg.rates['Капитальный'])} за м², если капитальный. Точную сумму по переписке не назову, чтобы вас не обмануть: её считают после замера.` };
+    const B = (t, p) => ({ t, p: p || t });
+    const fresh = () => ({ lead: { questions: [] }, ask: null, done: false, consent: false, tries: 0 });
+
+    const ORDER = ['type', 'area', 'kind', 'city', 'start', 'budget', 'day', 'time', 'name', 'phone'];
+    const ASK = {
+      type: () => ({ text: 'Что будем ремонтировать?', buttons: [B('Новостройка'), B('Вторичка'), B('Частный дом')] }),
+      area: () => ({ text: 'Сколько примерно квадратных метров?' }),
+      kind: () => ({ text: 'Какой ремонт планируете?', buttons: [B('Косметический'), B('Капитальный'), B('Дизайнерский'), B('Только санузел'), B('Пока не знаю')] }),
+      city: () => ({ text: 'В каком городе будет ремонт?', buttons: cfg.cities.map(c => B(c.name)) }),
+      start: () => ({ text: 'Когда хотели бы начать?', buttons: [B('Как можно скорее'), B('Через 1–2 месяца'), B('Пока присматриваюсь')] }),
+      budget: () => ({ text: 'Есть ли бюджет, в который хочется уложиться? Можно пропустить.', buttons: [B('Пропустить')] }),
+      day: () => ({ text: 'Можно сразу выбрать время бесплатного замера. Какой день удобен?', buttons: [...days().slice(0, 5).map(d => B(cap(dayName(d)), 'day:' + d)), B('Пусть мне позвонят', 'day:call')] }),
+      time: s => ({ text: `${cap(dayName(s.lead.day))}, свободно:`, buttons: [...free(s.lead.day).map(h => B(h + ':00', 'time:' + h)), B('Другой день', 'day:other')] }),
+      name: () => ({ text: 'Как к вам обращаться?' }),
+      phone: s => s.consent ? { text: 'По какому номеру менеджер сможет подтвердить заявку?' } :
+        { text: 'Чтобы менеджер подтвердил заявку, нужен ваш телефон. Он будет использован только для этого. Согласны передать имя и номер компании?', buttons: [B('Да, даю согласие', 'consent:yes'), B('Не хочу', 'consent:no')] },
+    };
+    const missing = s => ORDER.find(k => k === 'time' ? typeof s.lead.day === 'number' && s.lead.time === undefined : s.lead[k] === undefined);
+    const next = s => { const k = missing(s); s.ask = k || null; return k ? ASK[k](s) : finish(s) };
+    const visit = s => typeof s.lead.day === 'number' && s.lead.time !== undefined ? `${dayName(s.lead.day)}, ${s.lead.time}:00` : null;
+    function finish(s) {
+      s.done = true; const v = visit(s);
+      return { text: `${s.lead.name}, готово! ${v ? `Записал пожелание: замер ${v}. Менеджер позвонит и подтвердит время.` : 'Передал менеджеру, он позвонит и всё расскажет.'}\n\nЕсли появятся вопросы, пишите сюда.`, done: true };
+    }
+    function summary(s) {
+      const l = s.lead, rows = [['Имя', l.name], ['Телефон', l.phone], ['Город', l.city], ['Жильё', l.type], ['Площадь', l.area && String(l.area).replace('.', ',') + ' м²'], ['Ремонт', l.kind], ['Когда начать', l.start], ['Бюджет', l.budget], ['Ориентир', est(l) ? 'от ' + money(est(l)) : undefined], ['Замер', visit(s) || (l.day === 'call' ? 'Просит позвонить' : typeof l.day === 'number' ? dayName(l.day) : undefined)]];
+      const know = rows.filter(r => r[1]), gaps = rows.filter(r => !r[1] && !['Имя', 'Телефон', 'Ориентир', 'Замер'].includes(r[0])).map(r => r[0].toLowerCase());
+      const text = [l.human ? 'Клиент просит живого человека' : 'Новая заявка', ...know.map(r => `${r[0]}: ${r[1]}`), l.photos ? `Фото: ${l.photos}` : '', l.questions.length ? 'Клиент спросил: ' + l.questions.join('; ') : '', gaps.length ? 'Уточнить: ' + gaps.join(', ') : ''].filter(Boolean).join('\n');
+      return { rows, questions: l.questions, done: s.done, human: !!l.human, photos: l.photos || 0, gaps, text };
+    }
+    const hello = () => { const s = fresh(); s.ask = 'type'; const q = ASK.type();
+      return { state: s, text: `Здравствуйте! Это помощник компании «${cfg.company}». Отвечу на вопросы о ремонте и помогу записаться на бесплатный замер.\n\n${q.text}`, buttons: q.buttons } };
+
+    function photo(s) {
+      s.lead.photos = (s.lead.photos || 0) + 1; const q = !s.done && s.ask ? ASK[s.ask](s) : null, t = 'Спасибо, приложил фото к заявке. По снимку я ничего не оцениваю, его посмотрит мастер.';
+      return { text: q ? t + '\n\n' + q.text : t, buttons: q && q.buttons };
+    }
+    function setDay(s, d) { if (!free(d).length) return false; s.lead.day = d; delete s.lead.time; return true }
+
+    function handle(s, raw, press, ai) {
+      const text = String(raw || '').slice(0, 1000), l = s.lead, out = [];
+      const say = r => { const pre = out.join('\n\n'); return { text: [pre, r && r.text].filter(Boolean).join('\n\n'), buttons: r && r.buttons, done: !!(r && r.done) } };
+      if (press) {
+        const [k, v] = press.split(':');
+        if (k === 'day') {
+          if (s.done) return say({ text: 'Заявка уже у менеджера. Если нужно другое время, напишите его, я передам.' });
+          if (v === 'call') { l.day = 'call'; delete l.time; return say(next(s)) }
+          if (v === 'other') { delete l.day; delete l.time; return say(next(s)) }
+          if (!setDay(s, +v)) out.push('На этот день места уже закончились.');
+          return say(next(s));
+        }
+        if (k === 'time') { if (s.done) return say({ text: 'Заявка уже у менеджера.' }); if (typeof l.day === 'number' && free(l.day).includes(+v)) l.time = +v; else out.push('Это время уже занято.'); return say(next(s)) }
+        if (k === 'consent') {
+          if (s.done) return say({ text: 'Заявка уже у менеджера.' });
+          if (v === 'yes') { s.consent = true; if (s.held) { l.phone = s.held; delete s.held } return say(next(s)) }
+          s.ask = 'phone'; delete s.held; return say({ text: 'Хорошо, номер не нужен. Спрашивайте здесь что угодно о ремонте. Если передумаете, нажмите кнопку.', buttons: [B('Оставить номер', 'consent:yes')] });
+        }
+      }
+      if (!text.trim()) return say({ text: 'Напишите, пожалуйста, словами. Голосовые я пока не понимаю.' });
+      const p = merge(parse(text, s.ask, cfg), ai), f = p.fields, ask = s.ask; let got = false;
+      if (p.stop && !(p.no && ask)) { s.ask = null; return say({ text: 'Понял, больше ничего не спрашиваю. Если понадобится ремонт, просто напишите сюда.' }) }
+
+      if (s.done) { // заявка собрана: только отвечаем и передаём вопросы
+        if (p.robot) out.push('Я программа, но заявку уже передал живому менеджеру.');
+        p.faq.slice(0, 2).forEach(k => out.push(faq(k, s)));
+        if (!out.length) { if (/^(?:спасибо|благодар|ок|хорошо|понял|понятно|отлично)/.test(low(text))) return say({ text: 'Рад помочь!' }); l.questions.push(mask(text).slice(0, 300)); return say({ text: 'Добавил это к заявке, менеджер увидит перед звонком.' }) }
+        return say();
+      }
+
+      if (f.phone) { if (s.consent) { l.phone = f.phone; got = true } else { s.held = f.phone } }
+      for (const k of ['type', 'area', 'kind', 'city', 'name']) if (f[k] !== undefined) { l[k] = f[k]; got = true }
+      if (f.budget && (ask === 'budget' || !p.faq.includes('price') || /бюджет|есть|уложи/.test(low(text)))) { l.budget = f.budget; got = true }
+      if (f.start && !(p.question && p.faq.length)) { l.start = f.start; got = true }
+
+      // ответ своими словами на заданный вопрос
+      const plain = !p.question && !p.faq.length && !p.human && !p.robot;
+      if (!got && plain) {
+        if (ask === 'kind' && p.unsure) { l.kind = 'Пока не решили'; got = true }
+        else if (ask === 'start' && text.trim().length < 60) { l.start = cap(text.trim()); got = true }
+        else if (ask === 'budget' && (p.unsure || p.no)) { l.budget = 'Не назван'; got = true }
+        else if (ask === 'budget' && /\d/.test(text) && text.length < 60) { l.budget = text.trim(); got = true }
+        else if (ask === 'area' && p.unsure) { l.area = null; got = true }
+        else if (ask === 'city' && /^[А-ЯЁа-яё\- .]{2,40}$/.test(text.trim()) && !p.unsure && !p.yes && !p.no) { l.city = cap(text.trim()); got = true; out.push('Обычно мы работаем здесь: ' + cfg.cities.map(c => c.name).join(', ') + '. Сможем ли приехать к вам, скажет менеджер.') }
+        else if (ask === 'type' && /квартир/.test(low(text))) { l.type = 'Квартира'; got = true }
+        else if (ask === 'name' && /^[А-ЯЁа-яёA-Za-z\- ]{2,40}$/.test(text.trim()) && text.trim().split(' ').length <= 3) { l.name = text.trim().split(' ').map(cap).join(' '); got = true }
+      }
+      if (['day', 'time'].includes(ask) || f.dayWord !== undefined && /замер|приех|запи/.test(low(text))) {
+        let d = f.dayWord !== undefined ? today() + f.dayWord : f.weekday !== undefined ? days().concat(Array.from({ length: 7 }, (_, i) => today() + i)).find(x => new Date(x * DAY).getUTCDay() === f.weekday) : undefined;
+        if (d !== undefined) { got = true; if (!setDay(s, d)) out.push(`${cap(dayName(d))}: замеров, к сожалению, нет.`) }
+        if (f.hour !== undefined && typeof l.day === 'number') { got = true; if (free(l.day).includes(f.hour)) l.time = f.hour; else out.push(`В ${f.hour}:00 не получится.`) }
+        if (/позвон/.test(low(text)) && d === undefined) { l.day = 'call'; got = true }
+      }
+      if (ask === 'phone' && !s.consent && !s.held && plain) { if (p.yes) { s.consent = true; got = true } else if (p.no) return handle(s, '', 'consent:no') }
+
+      if (p.robot) out.push('Я программа-помощник, не человек. Отвечаю сразу, а цену и сроки подтверждает живой менеджер.');
+      p.faq.slice(0, 2).forEach(k => out.push(faq(k, s)));
+      if (est(l) && est(l) !== s.told) { s.told = est(l); out.push(estText(l)) }
+      if (p.human) { l.human = true; if (l.day === undefined) l.day = 'call'; for (const k of ['type', 'area', 'kind', 'city', 'start', 'budget']) if (l[k] === undefined) l[k] = null; out.push('Хорошо, передам менеджеру, чтобы с вами связался человек.'); return say(next(s)) }
+      if (p.faq.length || p.robot || got) { s.tries = 0; return say(next(s)) }
+
+      if (p.question) { l.questions.push(mask(text).slice(0, 300)); out.push('Не хочу придумывать. Записал ваш вопрос, менеджер ответит на него сам.'); return say(next(s)) }
+      if (f.phone) return say(next(s)); // номер прислали раньше согласия: спросим о нём в свой черёд
+      s.tries++;
+      if (s.tries >= 2 && ask && ask !== 'name' && ask !== 'phone') { // не мучаем человека одним и тем же вопросом
+        s.tries = 0; l.questions.push(mask(text).slice(0, 300)); if (ask === 'day' || ask === 'time') l.day = 'call'; else l[ask] = null;
+        out.push('Записал вашими словами, менеджер уточнит.'); return say(next(s));
+      }
+      out.push(ask === 'phone' && s.consent ? 'Не похоже на номер телефона. Например: 921 123-45-67.' : 'Не совсем понял.'); return say(next(s));
+    }
+    return { hello, handle, photo, summary, free, days, dayName, today, needsAI: (s, t) => !s.done && !['name', 'phone'].includes(s.ask) && String(t).trim().length > 3 };
+  }
+  create.parse = parse; create.mask = mask; create.findPhone = findPhone; create.TYPES = TYPES.map(x => x[0]); create.KINDS = KINDS.map(x => x[0]); create.TOPICS = FAQ.map(x => x[0]);
+  return create;
+});
+</script>
+<script>
+{
+  const $=i=>document.getElementById(i),log=$('log'),KEYS=['type','area','kind','city','start','budget','day','name','phone'];
+  let cfg={...CONFIG},bot,s,run=0,busy=false,last=[];
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+  const down=()=>{log.scrollTop=log.scrollHeight};
+  const has=k=>k==='day'?s.lead.day!==undefined&&(s.lead.day==='call'||s.lead.time!==undefined):s.lead[k]!==undefined;
+  function card(){
+    const c=bot.summary(s),n=KEYS.filter(has).length,st=$('st');
+    st.className=c.done?'ok':'';st.textContent=c.done?'Готова, можно звонить':c.human?'Просит живого человека':'Собирается';
+    $('cnt').textContent=c.done?'Заявка у менеджера':'Помощник. Собрано '+n+' из '+KEYS.length;$('bar').style.width=n/KEYS.length*100+'%';
+    $('rows').replaceChildren(...c.rows.map(([k,v])=>{const d=el('div');d.append(el('dt','',k),el('dd',v?'':'no',v||'пока нет'));return d}));
+    $('ex').textContent=[c.photos?'Фото: '+c.photos+'.':'',c.questions.length?'Клиент написал: '+c.questions.join('; '):''].filter(Boolean).join(' ');
+    document.querySelectorAll('#room .s').forEach(g=>g.classList.toggle('on',has(g.dataset.k)));
+    document.querySelector('#room .old').classList.toggle('off',has('start'));
+  }
+  function show(r){
+    log.append(el('div','m bot',r.text));last=r.buttons||[];
+    if(last.length){const b=el('div','btns');last.forEach(x=>{const e=el('button','',x.t);e.type='button';e.onclick=()=>user(x.t,x.p.includes(':')?x.p:null);b.append(e)});log.append(b)}
+    down();card();
+  }
+  async function step(text,press,img){ // один ход клиента и ответ помощника
+    const id=s;busy=true;log.querySelectorAll('.btns').forEach(x=>x.remove());
+    const m=el('div','m me',img?undefined:text);if(img){const i=new Image();i.src=img;i.alt='Фото клиента';i.onload=down;m.append(i)}
+    const w=el('div','m bot wait');w.append(el('i'),el('i'),el('i'));log.append(m,w);down();
+    await sleep(still?50:450);w.remove();if(id!==s)return false;busy=false;
+    show(img?bot.photo(s):bot.handle(s,press?'':text,press));return true;
+  }
+  function user(text,press,img){run++;if(busy||!img&&!text.trim())return;step(text,press,img)}
+  function start(){run++;busy=false;log.replaceChildren();$('co').textContent=cfg.company;const h=bot.hello();s=h.state;show(h)}
+  const PLAY=[
+    ['Пишет в 22:47',['Добрый вечер! Двушка 54 м² в новостройке, Питер. Сколько будет капитальный?','А гарантия есть?','Начать хотим в марте','Пропустить','@0','@0','Анна','@0','921 555-01-23']],
+    ['Не доверяет ботам',['Вы бот?','Сколько стоит ремонт?','Лучше позовите человека','Игорь','@0','812 555-01-47']],
+    ['Пишет с ошибками',['здрасте нужон ремонт в хрущевке 43 квадрата обои поклеить','спб','кагда угодно','не знаю','Пусть мне позвонят','Марина','да','8 921 555 01 88']]];
+  async function play(list){
+    start();const my=run;if(innerWidth<=860)document.querySelector('.chat').scrollIntoView({block:'start'});
+    for(const x of list){await sleep(still?300:1300);if(my!==run)return;const b=x[0]==='@'?last[+x[1]]:last.find(v=>v.t===x);if(!await step(b?b.t:x,b&&b.p.includes(':')?b.p:null))return}
+  }
+  PLAY.forEach(([t,l])=>{const b=el('button','',t);b.type='button';b.onclick=()=>play(l);$('try').append(b)});
+  $('f').onsubmit=e=>{e.preventDefault();if(busy)return;const v=$('t').value;$('t').value='';user(v)};
+  $('ph').onchange=e=>{const f=e.target.files[0];if(f&&f.type.startsWith('image/')&&!busy)user('',null,URL.createObjectURL(f));e.target.value=''};
+  $('man').onclick=()=>user('Позовите, пожалуйста, менеджера');$('again').onclick=start;
+  $('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(bot.summary(s).text);b.textContent='Скопировано'}catch(e){b.textContent='Не получилось'}setTimeout(()=>b.textContent='Скопировать заявку',1800)};
+  const R=['Косметический','Капитальный','Дизайнерский'];R.forEach((k,i)=>$('o'+(i+1)).value=cfg.rates[k]);
+  $('own').onsubmit=e=>{e.preventDefault();const rates={...CONFIG.rates};R.forEach((k,i)=>{const n=+$('o'+(i+1)).value.replace(/\D/g,'');if(n>0)rates[k]=n;$('o'+(i+1)).value=rates[k]});
+    cfg={...CONFIG,rates,company:$('o0').value.trim()||CONFIG.company};bot=createAssistant(cfg);start();document.querySelector('#demo .stage').scrollIntoView({block:'start'})};
+  bot=createAssistant(cfg);start();
+}
+</script>
+</body>
+</html>

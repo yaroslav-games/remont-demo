@@ -6,6 +6,10 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffcb2e">
 <title>Помощник для ремонта</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yaroslav-games.github.io/remont-demo/">
+<meta property="og:title" content="Помощник для ремонтной компании">
+<meta property="og:description" content="Напишите ему как клиент: он ответит на вопросы, посчитает ориентир и соберёт заявку на замер.">
 <meta name="description" content="Пробный помощник для ремонтной компании: отвечает клиенту, считает ориентир по вашему прайсу и собирает заявку на замер.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap" media="print" onload="this.media='all'">
@@ -101,7 +105,7 @@ footer{background:var(--ink);color:var(--white)}footer p{margin-top:14px;max-wid
       <div id="log" role="log" aria-live="polite" tabindex="0"></div>
       <form id="f">
         <label title="Приложить фото"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.5-2.5h5L16 6"/><circle cx="12" cy="13" r="3.6"/></svg><input type="file" id="ph" accept="image/*" aria-label="Приложить фото"></label>
-        <input id="t" autocomplete="off" maxlength="1000" aria-label="Сообщение" placeholder="Сколько стоит ремонт?"><button>Отправить</button>
+        <input id="t" autocomplete="off" maxlength="1000" aria-label="Сообщение" placeholder="Ваш вопрос"><button>Отправить</button>
       </form>
     </section>
     <aside class="side" aria-label="Что получит менеджер">
@@ -197,6 +201,16 @@ footer{background:var(--ink);color:var(--white)}footer p{margin-top:14px;max-wid
     materials: 'Материалы можно купить самим или поручить нам. Чеки отдаём.',
     design: 'Можно с дизайн-проектом или без него. Если проект уже есть, работаем по нему.',
     contract: 'Да, работаем по договору. В нём есть смета, сроки и гарантия.',
+    credit: 'Банковской рассрочки нет, но платить можно по этапам: приняли часть работ, потом оплатили.',
+    estimate: 'Смету составляем после бесплатного замера и до начала работ. В ней видно, за что вы платите.',
+    included: 'В цену входят работы: подготовка, черновая и чистовая отделка. Материалы считаются отдельно, полный список будет в смете.',
+    discount: 'Скидку сам обещать не могу, о ней можно поговорить с менеджером после замера. Сэкономить можно на материалах: их разрешаем купить самим.',
+    late: 'Срок записан в договоре. Что будет при задержке, тоже прописано там, договор можно прочитать до подписания.',
+    address: 'Офис в Санкт-Петербурге, точный адрес пришлёт менеджер. На замер мастер приезжает к вам.',
+    hours: 'Менеджеры на связи с 10 до 19, кроме воскресенья. Я отвечаю круглосуточно.',
+    number: 'Оставьте свой номер, и менеджер позвонит вам сам.',
+    call: 'Менеджер звонит в рабочее время, с 10 до 19, кроме воскресенья.',
+    winter: 'Да, внутри квартиры или дома работаем круглый год.',
     clean: 'Мусор вывозим сами, после ремонта убираем.',
   },
 });
@@ -209,20 +223,26 @@ footer{background:var(--ink);color:var(--white)}footer p{margin-top:14px;max-wid
   const HOUR = 36e5, DAY = 864e5;
   const WD = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
   const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-  const TYPES = [['Новостройка', /новостро|от застройщика|вайт ?бокс|white ?box|голые стены|бетон/], ['Частный дом', /частн\S* дом|коттедж|таунхаус|загородн/], ['Вторичка', /вторич|хрущ|сталинк|брежневк|старый фонд|старом фонде/]];
-  const KINDS = [['Капитальный', /капитал|под ключ|с нуля|полностью|полный ремонт/], ['Дизайнерский', /дизайнерск/], ['Косметический', /космет|освежить|обои|покрасить/], ['Санузел', /санузел|санузл|ванн|туалет/], ['Черновой', /чернов/]];
+  const TYPES = [['Новостройка', /новостро|от застройщика|вайт ?бокс|white ?box|голые стены|бетон/], ['Частный дом', /частн\S* дом|коттедж|таунхаус|загородн|(?:^|\s)дом(?=$|[\s,.])/], ['Нежилое помещение', /(?:^|\s)офис(?!\S* у вас)|магазин|кафе(?![а-я])|коммерческ|нежил|помещени/], ['Вторичка', /вторич|хрущ|сталинк|брежневк|старый фонд|старом фонде/]];
+  const KINDS = [['Капитальный', /капитал|евроремонт|под ключ|с нуля|полностью|полный ремонт/], ['Дизайнерский', /дизайнерск/], ['Косметический', /космет|освежить|обои|покрасить/], ['Санузел', /санузел|санузл|ванн|туалет/], ['Черновой', /чернов/]];
+  const ROOMS = [['Студия', /студи[яюи]/], ['1 комната', /однушк|однокомнат|1.?комн/], ['2 комнаты', /двушк|дв(?:ух|у)комнат|2.?(?:х.?)?комн/], ['3 комнаты', /трешк|тр[её]хкомнат|3.?(?:х.?)?комн/], ['4 комнаты', /четыр[её]хкомнат|4.?(?:х.?)?комн/], ['Кухня', /кухн/]];
   const FAQ = [ // порядок важен: сначала узкие темы
-    ['guarantee', /гаранти/], ['payment', /предоплат|рассрочк|как плат|оплат|аванс/], ['contract', /договор/], ['clean', /мусор|уборк|убирает/],
+    ['call', /когда (?:\S+ ){0,2}(?:по|пере)?звон/], ['late', /не успее|задерж|просроч|неустойк/], ['estimate', /смет[аыуе]/], ['included', /что (?:\S+ )?вход|входит в (?:\S+ )?(?:цен|стоим)/], ['credit', /рассрочк|кредит/],
+    ['discount', /скидк|дешевле|торг(?:уетесь|\s|$)|дорого/], ['address', /адрес|где вы (?:наход|сидит)|где (?:ваш )?офис|офис\S* у вас/], ['hours', /во сколько вы|график работы|часы работы|до скольки|работаете (?:в|по) (?:выходн|суббот|воскресен)/],
+    ['number', /(?:ваш|у вас) (?:телефон|номер)|(?:телефон|номер)\S* (?:у вас|компании)|куда (?:по)?звонить/], ['winter', /(?:работает|делает|ремонт)\S* .{0,20}зимой|зимой .{0,20}(?:работает|делает|ремонт|можно)/],
+    ['guarantee', /гаранти/], ['payment', /предоплат|как плат|оплат(?!\S*\s*коммун)|аванс/], ['contract', /договор/], ['clean', /мусор|уборк|убирает/],
     ['portfolio', /пример\S* работ|портфолио|ваши работы|посмотреть (?:работы|объект)/], ['live', /жить (?:в квартире|во время|дома|там)|съезжать|съехать/], ['begin', /с чего (?:начать|начина)|как (?:все )?(?:проходит|происходит)/],
     ['team', /кто (?:будет )?(?:дела|работа)|бригад|свои мастера|прораб/], ['materials', /материал/], ['design', /дизайн.?проект|нужен ли дизайн|дизайнер есть/],
     ['measure', /замер\S* (?:платн|бесплатн|сколько|стоит)|(?:платн|бесплатн|сколько стоит)\S*(?: ли)? (?:выезд|замер)|что (?:такое|на) замер/],
-    ['price', /сколько (?:\S+ ){0,3}(?:стоит|будет|выйдет|возьм)|цен[аыеу]|стоимост|расценк|почём|почем|прайс|за метр|за квадрат|дорого/],
-    ['time', /сколько (?:по )?(?:времени|длит|займ)|как долго|за сколько|какие сроки|срок(?:и)? ремонта/],
+    ['price', /сколько (?:\S+ ){0,3}(?:стоит|будет|выйдет|возьм)|цен[аыеу]|стоимост|расценк|почём|почем|прайс|за метр|за квадрат/],
+    ['time', /сколько (?:по )?(?:времени|длит|займ)|как долго|за сколько|(?:^|\s)сроки(?!\S)|сроки[?.,]|по срокам|какой срок|срок ремонта/],
   ];
-  const ROBOT = /ты (?:робот|бот|человек)|вы (?:робот|бот|человек|живой)|это (?:робот|бот)|живой человек/;
+  const ROBOT = /ты (?:робот|бот|человек)|вы (?:робот|бот|человек|живой)|это (?:робот|бот)|живой человек|кто ты|ты кто|вы кто|с кем я/;
   const HUMAN = /(?:позов|позват)\S*[ ,].{0,30}(?:человек|менеджер|оператор)|(?:свяж|соедин|переключ)\S* .*(?:менеджер|оператор|человек)|нужен (?:менеджер|оператор|человек)|хочу поговорить с/;
   const STOP = /^(?:стоп|не пишите|отстань\S*|ничего не нужно|не надо|передумал\S*|до свидания)[.! ]*$/;
   const YES = /^(?:да|ага|угу|конечно|согласен|согласна|хорошо|ок|давайте|верно|вс[её] верно)[.! )]*$/, NO = /^(?:нет|не хочу|не согласен|не согласна|не надо)[.! ]*$/;
+  const HELLO = /^(?:здравствуй\S*|здрасте|здрасьте|привет\S*|добр(?:ый|ое|ой) (?:день|вечер|утро|ночи)|доброго (?:дня|вечера|времени)\S*|хай|салют)/, THINK = /(?:^|\s)подума(?:ю|ем)|попозже|позже напиш|потом напиш|посоветуюсь/, MOVE = /перенес|другой день|другое время|другую дату/;
+  const WORK = /поменя|замени|постави|установ|полож|улож|постел|снест|демонт|утепл|вырав|штукатур|перепланир|проводк|плитк/;
   const low = s => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[«»"]/g, '').replace(/\s+/g, ' ').trim();
   const num = s => parseFloat(String(s).replace(',', '.'));
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -244,17 +264,19 @@ footer{background:var(--ink);color:var(--white)}footer p{margin-top:14px;max-wid
     else if (ask === 'area' && (m = noPhone.match(/(?:^|\D)(\d{1,4}(?:[.,]\d+)?)(?!\d)(?!\s*(?:комн|тыс|млн))/)) && num(m[1]) >= 2 && num(m[1]) <= 2000) f.area = num(m[1]);
     const type = TYPES.find(x => x[1].test(t)); if (type) f.type = type[0];
     const kind = KINDS.find(x => x[1].test(t)); if (kind) f.kind = kind[0];
+    const rooms = ROOMS.find(x => x[1].test(t)); if (rooms) f.rooms = rooms[0];
     const city = cfg.cities.find(c => new RegExp(c.match).test(t)); if (city) f.city = city.name;
     if ((m = noPhone.match(/(\d+(?:[.,]\d+)?)\s*(млн|миллион\S*|тыс\S*|т\.? ?р)/))) f.budget = `${m[1].replace('.', ',')} ${/^м/.test(m[2]) ? 'млн' : 'тыс.'} ₽`;
     else if (/(?:^|\s)(?:полтора|полторы) миллион/.test(t)) f.budget = '1,5 млн ₽';
+    else if ((m = noPhone.match(/бюджет\D{0,12}(\d[\d ]{3,9}\d)|(\d[\d ]{3,9}\d)\s*(?:₽|руб|р(?![а-я]))/))) f.budget = String(m[1] || m[2]).replace(/\s/g, '').replace(/\B(?=(\d{3})+$)/g, '\u00a0') + ' ₽';
     if ((m = t.match(/(как можно скорее|как можно быстрее|срочно|прямо сейчас|хоть завтра|после (?:нового года|праздников)|через (?:\S+ )?(?:недел|месяц|год)\S*|(?:в|с|к) (?:январ|феврал|март|апрел|ма[ейю]|июн|июл|август|сентябр|октябр|ноябр|декабр)\S*|весной|летом|осенью|зимой|(?:пока|просто) (?:думаю|присматриваюсь|узнать))/))) f.start = cap(m[1]);
     if ((m = String(raw).match(/(?:меня зовут|мо[её] имя|зовите меня)\s+([А-ЯЁа-яё]{2,20})/i))) f.name = cap(m[1].toLowerCase());
     if (!/^\d/.test(t) && (m = t.match(/(?:^|\s)(?:в|на|к)\s?(\d{1,2})(?:[:.]00| час\S*)?(?=$|[\s,.!?])/)) && ['day', 'time'].includes(ask)) f.hour = +m[1];
     else if (ask === 'time' && (m = t.match(/^(\d{1,2})(?:[:.]00)?$/))) f.hour = +m[1];
     if (/послезавтра/.test(t)) f.dayWord = 2; else if (/завтра/.test(t) && !/хоть завтра/.test(t)) f.dayWord = 1; else if (/сегодня/.test(t)) f.dayWord = 0;
     else { const i = ['воскресен', 'понедельн', 'вторник', 'сред[уаы]', 'четверг', 'пятниц', 'суббот'].findIndex(x => new RegExp('(?:^|\\s)' + x).test(t)); if (i >= 0) f.weekday = i }
-    const faq = FAQ.filter(x => x[1].test(t)).map(x => x[0]);
-    return { fields: f, faq, robot: ROBOT.test(t), human: HUMAN.test(t), stop: STOP.test(t), yes: YES.test(t), no: NO.test(t),
+    let faq = FAQ.filter(x => x[1].test(t)).map(x => x[0]); if (faq.some(k => ['included', 'discount', 'estimate'].includes(k))) faq = faq.filter(k => k !== 'price'); if (faq.includes('late')) faq = ['late'];
+    return { fields: f, faq, hello: HELLO.test(t), think: THINK.test(t), move: MOVE.test(t), work: WORK.test(t), about: /ремонт|отделк|отремонт/.test(t), chat: /как (?:у вас )?дела|как жизнь/.test(t), robot: ROBOT.test(t), human: HUMAN.test(t), stop: STOP.test(t), yes: YES.test(t), no: NO.test(t),
       unsure: /не знаю|не уверен|затрудн|пока не|без разниц|все равно|не решил|пропуст/.test(t), question: /\?/.test(raw) || /^(?:а |и )?(?:как|что|где|когда|почему|зачем|можно ли|кто|какие|какой|делаете|есть ли|вы )/.test(t) };
   }
 
@@ -284,6 +306,7 @@ footer{background:var(--ink);color:var(--white)}footer p{margin-top:14px;max-wid
     const est = l => cfg.rates && cfg.rates[l.kind] && l.area ? cfg.rates[l.kind] * l.area : null; // считает код по прайсу, не модель
     const estText = l => `Ориентир по работам: от ${money(est(l))} (${String(l.area).replace('.', ',')} м² по ${money(cfg.rates[l.kind])}). Материалы отдельно. Точную сумму назовут после замера.`;
     const faq = (k, s) => { if (k !== 'price' || !cfg.rates) return cfg.faq[k] || 'На это лучше ответит менеджер.'; if (est(s.lead)) { s.told = est(s.lead); return estText(s.lead) }
+      if (['Санузел', 'Черновой'].includes(s.lead.kind)) return `${s.lead.kind === 'Санузел' ? 'Санузел' : 'Черновые работы'} считаем отдельно: цена зависит от объёма, а не только от площади. Точную сумму назовут после бесплатного замера.`;
       return `Работы стоят от ${money(cfg.rates['Косметический'])} за м², если ремонт косметический, и от ${money(cfg.rates['Капитальный'])} за м², если капитальный. Точную сумму по переписке не назову, чтобы вас не обмануть: её считают после замера.` };
     const B = (t, p) => ({ t, p: p || t });
     const fresh = () => ({ lead: { questions: [] }, ask: null, done: false, consent: false, tries: 0 });
@@ -310,7 +333,7 @@ footer{background:var(--ink);color:var(--white)}footer p{margin-top:14px;max-wid
       return { text: `${s.lead.name}, готово! ${v ? `Записал пожелание: замер ${v}. Менеджер позвонит и подтвердит время.` : 'Передал менеджеру, он позвонит и всё расскажет.'}\n\nЕсли появятся вопросы, пишите сюда.`, done: true };
     }
     function summary(s) {
-      const l = s.lead, rows = [['Имя', l.name], ['Телефон', l.phone], ['Город', l.city], ['Жильё', l.type], ['Площадь', l.area && String(l.area).replace('.', ',') + ' м²'], ['Ремонт', l.kind], ['Когда начать', l.start], ['Бюджет', l.budget], ['Ориентир', est(l) ? 'от ' + money(est(l)) : undefined], ['Замер', visit(s) || (l.day === 'call' ? 'Просит позвонить' : typeof l.day === 'number' ? dayName(l.day) : undefined)]];
+      const l = s.lead, rows = [['Имя', l.name], ['Телефон', l.phone], ['Город', l.city], ['Объект', [l.type, l.rooms].filter(Boolean).join(', ') || undefined], ['Площадь', l.area && String(l.area).replace('.', ',') + ' м²'], ['Ремонт', l.kind], ['Когда начать', l.start], ['Бюджет', l.budget], ['Ориентир', est(l) ? 'от ' + money(est(l)) : undefined], ['Замер', visit(s) || (l.day === 'call' ? 'Просит позвонить' : typeof l.day === 'number' ? dayName(l.day) : undefined)]];
       const know = rows.filter(r => r[1]), gaps = rows.filter(r => !r[1] && !['Имя', 'Телефон', 'Ориентир', 'Замер'].includes(r[0])).map(r => r[0].toLowerCase());
       const text = [l.human ? 'Клиент просит живого человека' : 'Новая заявка', ...know.map(r => `${r[0]}: ${r[1]}`), l.photos ? `Фото: ${l.photos}` : '', l.questions.length ? 'Клиент спросил: ' + l.questions.join('; ') : '', gaps.length ? 'Уточнить: ' + gaps.join(', ') : ''].filter(Boolean).join('\n');
       return { rows, questions: l.questions, done: s.done, human: !!l.human, photos: l.photos || 0, gaps, text };
@@ -354,10 +377,12 @@ footer{background:var(--ink);color:var(--white)}footer p{margin-top:14px;max-wid
         return say();
       }
 
-      if (f.phone) { if (s.consent) { l.phone = f.phone; got = true } else { s.held = f.phone } }
-      for (const k of ['type', 'area', 'kind', 'city', 'name']) if (f[k] !== undefined) { l[k] = f[k]; got = true }
-      if (f.budget && (ask === 'budget' || !p.faq.includes('price') || /бюджет|есть|уложи/.test(low(text)))) { l.budget = f.budget; got = true }
-      if (f.start && !(p.question && p.faq.length)) { l.start = f.start; got = true }
+      if (f.phone) { if (s.consent) { l.phone = f.phone; got = true } else { s.held = f.phone; if (ask !== 'phone') out.push('Номер увидел. Добавлю его в заявку, когда дадите согласие.') } }
+      const noted = [];
+      for (const k of ['type', 'rooms', 'area', 'kind', 'city', 'name']) if (f[k] !== undefined) { if (l[k] !== f[k] && k !== ask) noted.push(k === 'area' ? String(f[k]).replace('.', ',') + ' м²' : k === 'city' || k === 'name' ? f[k] : k === 'kind' && !['Санузел'].includes(f[k]) ? low(f[k]) + ' ремонт' : low(f[k])); l[k] = f[k]; got = true }
+      if (f.budget && (ask === 'budget' || !p.faq.includes('price') || /бюджет|есть|уложи/.test(low(text)))) { if (ask !== 'budget') noted.push('бюджет ' + f.budget); l.budget = f.budget; got = true }
+      if (f.start && !(p.question && p.faq.length)) { if (ask !== 'start') noted.push('начать ' + low(f.start)); l.start = f.start; got = true }
+      if (p.move && (l.day !== undefined)) { delete l.day; delete l.time; got = true; out.push('Хорошо, выберем другое время.') }
 
       // ответ своими словами на заданный вопрос
       const plain = !p.question && !p.faq.length && !p.human && !p.robot;
@@ -375,7 +400,7 @@ footer{background:var(--ink);color:var(--white)}footer p{margin-top:14px;max-wid
         let d = f.dayWord !== undefined ? today() + f.dayWord : f.weekday !== undefined ? days().concat(Array.from({ length: 7 }, (_, i) => today() + i)).find(x => new Date(x * DAY).getUTCDay() === f.weekday) : undefined;
         if (d !== undefined) { got = true; if (!setDay(s, d)) out.push(`${cap(dayName(d))}: замеров, к сожалению, нет.`) }
         if (f.hour !== undefined && typeof l.day === 'number') { got = true; if (free(l.day).includes(f.hour)) l.time = f.hour; else out.push(`В ${f.hour}:00 не получится.`) }
-        if (/позвон/.test(low(text)) && d === undefined) { l.day = 'call'; got = true }
+        if (/позвон/.test(low(text)) && !p.question && d === undefined) { l.day = 'call'; got = true }
       }
       if (ask === 'phone' && !s.consent && !s.held && plain) { if (p.yes) { s.consent = true; got = true } else if (p.no) return handle(s, '', 'consent:no') }
 
@@ -383,7 +408,16 @@ footer{background:var(--ink);color:var(--white)}footer p{margin-top:14px;max-wid
       p.faq.slice(0, 2).forEach(k => out.push(faq(k, s)));
       if (est(l) && est(l) !== s.told) { s.told = est(l); out.push(estText(l)) }
       if (p.human) { l.human = true; if (l.day === undefined) l.day = 'call'; for (const k of ['type', 'area', 'kind', 'city', 'start', 'budget']) if (l[k] === undefined) l[k] = null; out.push('Хорошо, передам менеджеру, чтобы с вами связался человек.'); return say(next(s)) }
-      if (p.faq.length || p.robot || got) { s.tries = 0; return say(next(s)) }
+      if (p.faq.length || p.robot || got) {
+        s.tries = 0; if (p.hello && !out.length && !noted.length) out.push('Здравствуйте!');
+        if (noted.length && ask && missing(s) === ask && !p.faq.length && !p.robot) out.unshift('Записал: ' + noted.join(', ') + '.'); // видно, что помощник услышал
+        return say(next(s));
+      }
+      if (p.think) { s.ask = null; return say({ text: 'Конечно, подумайте. Я здесь круглосуточно, напишите, когда будет удобно.' }) }
+      if (p.chat) { out.push('Спасибо, всё хорошо. Давайте помогу с ремонтом.'); return say(next(s)) }
+      if (!p.question && p.work) { l.questions.push(mask(text).slice(0, 300)); out.push('Записал, что нужно сделать, менеджер это увидит.'); return say(next(s)) }
+      if (!p.question && p.about) { out.push((p.hello ? 'Здравствуйте! ' : '') + 'Хорошо, помогу с ремонтом.'); return say(next(s)) }
+      if (p.hello && low(text).length < 40) { out.push('Рад помочь!'); return say(next(s)) }
 
       if (p.question) { l.questions.push(mask(text).slice(0, 300)); out.push('Не хочу придумывать. Записал ваш вопрос, менеджер ответит на него сам.'); return say(next(s)) }
       if (f.phone) return say(next(s)); // номер прислали раньше согласия: спросим о нём в свой черёд
@@ -432,7 +466,7 @@ footer{background:var(--ink);color:var(--white)}footer p{margin-top:14px;max-wid
   function user(text,press,img){run++;if(busy||!img&&!text.trim())return;step(text,press,img)}
   function start(){run++;busy=false;log.replaceChildren();$('co').textContent=cfg.company;const h=bot.hello();s=h.state;show(h)}
   const PLAY=[
-    ['Пишет в 22:47',['Добрый вечер! Двушка 54 м² в новостройке, Питер. Сколько будет капитальный?','А гарантия есть?','Начать хотим в марте','Пропустить','@0','@0','Анна','@0','921 555-01-23']],
+    ['Пишет в 22:47',['Добрый вечер! Двушка 54 м² в новостройке, Питер. Сколько будет капитальный?','А гарантия есть?','Начать хотим в марте','Пропустить','@1','@0','Анна','@0','921 555-01-23']],
     ['Не доверяет ботам',['Вы бот?','Сколько стоит ремонт?','Лучше позовите человека','Игорь','@0','812 555-01-47']],
     ['Пишет с ошибками',['здрасте нужон ремонт в хрущевке 43 квадрата обои поклеить','спб','кагда угодно','не знаю','Пусть мне позвонят','Марина','да','8 921 555 01 88']]];
   async function play(list){
